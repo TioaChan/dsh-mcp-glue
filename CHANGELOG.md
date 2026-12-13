@@ -1,5 +1,10 @@
 # 变更记录
 
+## 0.4.3：适配 DSH 0.2.3 的工具根注册表
+
+- **工具 schema 读取兼容根注册表**：0.2.3-alpha.2 移除了 `ctx.tools.schemas()` / `definitions()`。原实现在 prompt 组装阶段调用 `this.scopeOwner.tools.schemas(this.agent)`，升级后每次 turn 都会以 `this.scopeOwner.tools.schemas is not a function` 失败。现在优先使用旧版 `schemas()`，没有时回退到 `getAll(agent)`；0.2.3 的 `getAll` 返回同样带 `name/description/parameters` 的定义，`assemblyFrame` 的投影无需其它改动。
+- 旧宿主（0.2.0–0.2.2）继续走 `schemas()`，行为不变。
+
 ## 0.4.2：适配 DSH 0.2.3-alpha.2
 
 - **探测改走 `ctx.mcpClientHost`**：0.2.3 起 `@deepseek-ai/dsh-mcp-client` 的根入口不再导出模块级 `probeServer`，探测只能经管理方创建的主机调用。现在优先复用组合里已有的 `mcpClientHost`，没有就为本会话在插件上下文中创建一个；旧桥（0.2.0–0.2.2）的 `probeServer` 保留为兜底，不会因为升级宿主而丢掉「测试连接」。

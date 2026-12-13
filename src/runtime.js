@@ -66,6 +66,19 @@ export async function loadNativeBridge(ctx, resolveLoader = () => ctx.get('loade
   return loader.unwrapExports(await loader.import('@deepseek-ai/dsh-mcp-client'));
 }
 
+/**
+ * Model-facing tool schemas visible to one Agent.
+ *
+ * DSH 0.2.3 replaced `tools.schemas()` with the root tool registry's
+ * `tools.getAll(scope)`; the old method no longer exists. Keep the old call
+ * for hosts that still expose it, and fall back to the root listing otherwise.
+ */
+function agentToolSchemas(owner, agent) {
+  const tools = owner?.tools;
+  if (typeof tools?.schemas === 'function') return tools.schemas(agent);
+  return tools.getAll(agent);
+}
+
 // Read the public assembler's base without replaying unrelated waterfall middleware.
 // `owner` must be a context that injects systemPrompt; the Agent travels in `context.scope`.
 async function baseAssembly(owner, context) {
@@ -543,7 +556,7 @@ export class WorkspaceMcpSession {
   }
   /** Synchronous observer called by the Host's base tool provider, before assembly middleware. */
   assemblyFrame() {
-    const tools = this.nativeAssemblySlice({ sections: [], tools: this.scopeOwner.tools.schemas(this.agent) }).tools
+    const tools = this.nativeAssemblySlice({ sections: [], tools: agentToolSchemas(this.scopeOwner, this.agent) }).tools
       .map(({ name, description, parameters, deferLoading }) => ({ name, description, parameters: structuredClone(parameters), ...(deferLoading === true ? { deferLoading } : {}) }));
     const servers = new Map([...this.knownServers].map(name => {
       const record = this.mounts.get(name);
@@ -1148,7 +1161,7 @@ export class WorkspaceMcpSession {
   /** Model-facing tool names this server currently publishes in the Agent scope. */
   toolNamesFor(serverName) {
     const prefix = `mcp__${serverName}__`;
-    try { return this.scopeOwner.tools.schemas(this.agent).map(tool => tool.name).filter(name => name.startsWith(prefix)); }
+    try { return agentToolSchemas(this.scopeOwner, this.agent).map(tool => tool.name).filter(name => name.startsWith(prefix)); }
     catch { return []; }
   }
   dispose() {

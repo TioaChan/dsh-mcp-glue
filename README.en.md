@@ -2,7 +2,7 @@
 
 [中文](README.md) | English | [Changelog](CHANGELOG.md)
 
-Loads project-level MCP declarations for **DeepSeek Harness 0.2.2-rc.2** (retaining compatibility paths for `0.2.0-rc.2` / `0.2.1-rc.2`). A session reads only its own workspace's configuration and connects servers inside its own Agent scope. The plugin never writes to the global DSH profile and never modifies the declaration files it reads.
+Loads project-level MCP declarations for **DeepSeek Harness 0.2.2-rc.2** (retaining compatibility paths for `0.2.0-rc.2` / `0.2.1-rc.2`, and compatible with the `0.2.3-alpha.4` tool root registry). A session reads only its own workspace's configuration and connects servers inside its own Agent scope. The plugin never writes to the global DSH profile and never modifies the declaration files it reads.
 
 ## Built-in presets
 
